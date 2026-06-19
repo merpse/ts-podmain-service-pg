@@ -2,6 +2,7 @@ import http from "node:http";
 import { Pool } from "pg";
 
 const PORT = Number(process.env.PORT) || 3000;
+const PORT_RETRIES = Number(process.env.PORT_RETRIES) || 5;
 
 const pool = new Pool({
   host: process.env.PGHOST || "localhost",
@@ -88,7 +89,26 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`Service listening on http://0.0.0.0:${PORT}`);
-  console.log("Try: curl http://localhost:3000/weather");
-});
+const startServerWithPortRetry = (port: number, retriesLeft: number): void => {
+  server.once("error", (error: NodeJS.ErrnoException) => {
+    if (error.code === "EADDRINUSE" && retriesLeft > 0) {
+      const nextPort = port + 1;
+      console.warn(`Port ${port} is busy. Retrying on ${nextPort}...`);
+      startServerWithPortRetry(nextPort, retriesLeft - 1);
+      return;
+    }
+
+    console.error(`Failed to start server on port ${port}:`, error.message);
+    process.exit(1);
+  });
+
+  server.listen(port, () => {
+    if (port !== PORT) {
+      console.warn(`Requested port ${PORT} was unavailable. Using ${port} instead.`);
+    }
+    console.log(`Service listening on http://0.0.0.0:${port}`);
+    console.log(`Try: curl http://localhost:${port}/weather`);
+  });
+};
+
+startServerWithPortRetry(PORT, PORT_RETRIES);

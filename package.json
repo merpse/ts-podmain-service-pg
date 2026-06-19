@@ -1,5 +1,5 @@
 {
-  "name": "ts-podman-service",
+  "name": "ts-podman-service-pg-pg",
   "version": "1.0.0",
   "description": "Small TypeScript service for a Podman + devcontainer + npm workflow",
   "main": "dist/index.js",

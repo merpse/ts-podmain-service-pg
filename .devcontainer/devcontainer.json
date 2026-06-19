@@ -1,5 +1,5 @@
 {
-  "name": "ts-podman-service",
+  "name": "ts-podman-service-pg-pg",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
