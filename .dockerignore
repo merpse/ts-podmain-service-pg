@@ -1,0 +1,8 @@
+node_modules
+README.md
+.git
+.gitignore
+.vscode
+dist-test
+dist
+*.log

@@ -1,9 +1,18 @@
 {
   "name": "ts-podman-service-pg-pg",
-  "build": {
-    "dockerfile": "Dockerfile",
-    "context": ".."
-  },
+  "dockerComposeFile": [
+    "../docker-compose.yml",
+    "docker-compose.devcontainer.yml"
+  ],
+  "service": "app",
+  "runServices": [
+    "db",
+    "pgadmin",
+    "app"
+  ],
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "overrideCommand": false,
   "forwardPorts": [3000],
   "postCreateCommand": "npm install",
   "customizations": {

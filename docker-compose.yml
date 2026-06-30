@@ -6,27 +6,28 @@ services:
     working_dir: /workspace
     volumes:
       - .:/workspace
+      - /workspace/node_modules
     ports:
       - "3000:3000"
     environment:
-      PGHOST: postgres
+      PGHOST: db
       PGPORT: 5432
       PGDATABASE: weatherdb
       PGUSER: weatheruser
       PGPASSWORD: weatherpass
     command: npm run dev
     depends_on:
-      postgres:
+      db:
         condition: service_healthy
 
-  postgres:
+  db:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: weatherdb
       POSTGRES_USER: weatheruser
       POSTGRES_PASSWORD: weatherpass
     ports:
-      - "${POSTGRES_HOST_PORT:-5432}:5432"
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
       - ./db/init/01-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
@@ -44,7 +45,7 @@ services:
     ports:
       - "5050:80"
     depends_on:
-      postgres:
+      db:
         condition: service_healthy
 
 volumes:
